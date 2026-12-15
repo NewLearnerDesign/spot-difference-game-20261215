@@ -8,8 +8,8 @@ import {
   crowdForLevel, worldOfLevel,
 } from './themes.js';
 
-export const PANEL_W = 600;
-export const PANEL_H = 520;
+export const PANEL_W = 612;
+export const PANEL_H = 576;
 export const MIN_OBJECT_PX = 48; // floor, in screenshot pixels
 export const CHAIN_WINDOW = 9; // seconds to keep a chain of finds alive
 export const CHAIN_CAP = 4;
@@ -37,8 +37,8 @@ function shuffled(list, rand) {
 // counters/shelves/benches each backdrop paints, so the grid reads as
 // furniture, not as a spreadsheet. Slots are far enough apart that
 // 48-92px objects never overlap.
-const SLOT_X = [64, 164, 264, 364, 464, 548];
-const SLOT_Y = [86, 196, 308, 420];
+const SLOT_X = [62, 164, 266, 368, 470, 556];
+const SLOT_Y = [96, 224, 356, 488];
 export function allSlots() {
   const slots = [];
   for (const y of SLOT_Y) for (const x of SLOT_X) slots.push({ x, y });
@@ -80,18 +80,28 @@ function tryBuild(level, world, need, crowd, seed) {
   for (let i = 0; slots.length < 24; i++) {
     for (const row of rows) if (row[i]) slots.push(row[i]);
   }
-  const kinds = [];
-  while (kinds.length < crowd + 4) kinds.push(...shuffled(world.kinds, rand));
+  // Zone pools per shelf row: what hangs at the top of a harbour is not
+  // what stands on its floor. Each row draws only from its own pool, so
+  // the panel reads as one place. Pools are shuffled once per level and
+  // dealt out, so a kind repeats only after its pool is exhausted.
+  const zonePools = world.zones.map((pool) => {
+    const dealt = [];
+    while (dealt.length < 8) dealt.push(...shuffled(pool, rand));
+    return dealt;
+  });
+  const zoneOf = (slot) => SLOT_Y.indexOf(slot.y);
+  const zoneUsed = [0, 0, 0, 0];
+  const kindFor = (slot) => zonePools[zoneOf(slot)][zoneUsed[zoneOf(slot)]++];
 
   const objects = [];
   for (let i = 0; i < crowd; i++) {
     const slot = slots[i];
     objects.push({
       id: i,
-      kind: kinds[i],
+      kind: kindFor(slot),
       x: slot.x + Math.round((rand() - 0.5) * 18),
       y: slot.y + Math.round((rand() - 0.5) * 14),
-      size: 56 + Math.round(rand() * 34), // 56..90px, above the floor
+      size: 62 + Math.round(rand() * 30), // 62..92px, above the floor
       colour: PALETTE[Math.floor(rand() * PALETTE.length)],
       flip: rand() < 0.5,
       pattern: rand() < 0.5,
@@ -125,17 +135,17 @@ function tryBuild(level, world, need, crowd, seed) {
   );
   const diffs = targets.map((obj, i) => {
     const type = types[i];
-    const diff = { id: i, type, objectId: obj.id, x: obj.x, y: obj.y, r: 52 };
+    const diff = { id: i, type, objectId: obj.id, x: obj.x, y: obj.y, r: 56 };
     if (type === 'colour') {
       diff.colour = farthestColour(obj.colour);
     } else if (type === 'size') {
       diff.scale = obj.size > 80 ? 0.68 : 1.45;
     } else if (type === 'move') {
-      diff.dx = obj.x < PANEL_W / 2 ? 38 : -38;
-      diff.dy = obj.y < PANEL_H / 2 ? 22 : -22;
+      diff.dx = obj.x < PANEL_W / 2 ? 42 : -42;
+      diff.dy = obj.y < PANEL_H / 2 ? 26 : -26;
       diff.x = obj.x + diff.dx / 2;
       diff.y = obj.y + diff.dy / 2;
-      diff.r = 66;
+      diff.r = 72;
     } else if (type === 'extra') {
       // The original stays; a newcomer appears on an empty shelf in the
       // twin, on the spare slot farthest from every other difference.
@@ -152,8 +162,8 @@ function tryBuild(level, world, need, crowd, seed) {
         return diff;
       }
       diff.extra = {
-        id: 1000 + i, kind: kinds[crowd + i], x: slot.x, y: slot.y,
-        size: 62 + Math.round(rand() * 24),
+        id: 1000 + i, kind: kindFor(slot), x: slot.x, y: slot.y,
+        size: 66 + Math.round(rand() * 26),
         colour: PALETTE[Math.floor(rand() * PALETTE.length)],
         flip: rand() < 0.5, pattern: rand() < 0.5,
       };
@@ -177,14 +187,14 @@ export function validateLevel(lv) {
   for (const d of lv.diffs) {
     if (seen.has(d.objectId)) problems.push('object reused');
     seen.add(d.objectId);
-    if (d.x < 36 || d.x > PANEL_W - 36 || d.y < 36 || d.y > PANEL_H - 36) {
+    if (d.x < 40 || d.x > PANEL_W - 40 || d.y < 40 || d.y > PANEL_H - 40) {
       problems.push('diff near edge');
     }
   }
   for (let i = 0; i < lv.diffs.length; i++) {
     for (let j = i + 1; j < lv.diffs.length; j++) {
       const a = lv.diffs[i], b = lv.diffs[j];
-      if (Math.hypot(a.x - b.x, a.y - b.y) < 96) problems.push("diffs clustered");
+      if (Math.hypot(a.x - b.x, a.y - b.y) < 100) problems.push("diffs clustered");
     }
   }
   for (const o of lv.objects) {

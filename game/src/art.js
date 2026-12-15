@@ -406,7 +406,7 @@ function skyGrad(ctx, w, h, colours) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 }
 function shelfRows(ctx, w, colour, dark) {
-  for (const y of [140, 250, 362, 474]) {
+  for (const y of [150, 278, 410, 542]) {
     ctx.fillStyle = colour; ctx.fillRect(0, y, w, 14);
     ctx.fillStyle = dark; ctx.fillRect(0, y + 14, w, 5);
   }
@@ -459,18 +459,18 @@ export function drawBackdrop(ctx, world, w, h) {
       ctx.fillRect(x - 52, y, 104, 16);
     }
     // lighthouse, frozen at the right edge
-    rect(ctx, 528, 120, 44, 210, '#fdf6e9', 4);
-    rect(ctx, 528, 168, 44, 34, '#d62828', 2);
-    rect(ctx, 528, 236, 44, 34, '#d62828', 2);
+    rect(ctx, 528, 140, 44, 252, '#fdf6e9', 4);
+    rect(ctx, 528, 196, 44, 38, '#d62828', 2);
+    rect(ctx, 528, 276, 44, 38, '#d62828', 2);
     rect(ctx, 522, 92, 56, 30, '#26304a', 4);
     circle(ctx, 550, 107, 11, '#ffd166');
     tri(ctx, 518, 92, 550, 62, 582, 92, '#26304a');
-    ctx.fillStyle = world.ground; ctx.fillRect(0, 330, w, h - 330);
+    ctx.fillStyle = world.ground; ctx.fillRect(0, 392, w, h - 392);
     ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3;
     for (let r = 0; r < 4; r++) {
       ctx.beginPath();
       for (let x = 0; x <= w; x += 30) {
-        const y = 356 + r * 42 + Math.sin(x / 46 + r) * 5;
+        const y = 418 + r * 42 + Math.sin(x / 46 + r) * 5;
         if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
@@ -540,9 +540,9 @@ export function drawBackdrop(ctx, world, w, h) {
       ctx.lineTo(240 + i * 40, h - 120); ctx.stroke();
     }
     // fence
-    for (let x = 16; x < w; x += 64) rect(ctx, x, 252, 10, 66, '#8a5a33', 3);
-    rect(ctx, 0, 268, w, 9, '#a9714b', 3);
-    rect(ctx, 0, 296, w, 9, '#a9714b', 3);
+    for (let x = 16; x < w; x += 64) rect(ctx, x, 300, 10, 72, '#8a5a33', 3);
+    rect(ctx, 0, 318, w, 9, '#a9714b', 3);
+    rect(ctx, 0, 348, w, 9, '#a9714b', 3);
     shelfRows(ctx, w, '#8a5a33', '#6e4630');
   }
 }

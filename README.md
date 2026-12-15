@@ -19,7 +19,11 @@ quadruples. Dawdle, or click wrong, and the lanterns go out.
 - **6 worlds, 30 levels, 270 differences** — Pasar Pagi's market stalls,
   Twin Harbour at dusk, Grandma's Kitchen shelves, the Glasshouse, the
   Midnight Station, and Sunrise Farm. Each world has its own
-  architecture, not one template in six palettes.
+  architecture, not one template in six palettes, and its objects are
+  zoned by shelf row: gulls hang over boats over shells in the harbour,
+  butterflies over flowerpots over mushrooms in the glasshouse. Every
+  panel is one coherent scene, drawn big (62–92px objects) so a
+  difference survives a thumbnail.
 - **Fair by construction.** Both panels are drawn from one object list;
   the twin is that list plus exactly N recorded transformations, so an
   accidental difference is impossible. Every level is validated before
@@ -51,10 +55,11 @@ play · **TAB** switch picture. Add `?level=12` to start at a level, or
 ## Layout
 
 - `game/index.html` — the page; `game/src/` splits one job per file:
-  `themes` (the six worlds), `engine` (seeded level generation, fairness
-  validation, rules), `art` (every object and backdrop, drawn from
-  primitives), `render` (twin panels, rings, counter, atlas), `input`
-  is folded into `main`, plus `audio` and `shots`.
+  `themes` (the six worlds and their shelf-row zones), `engine` (seeded
+  level generation, fairness validation, rules), `art` (every object and
+  backdrop, drawn from primitives), `render` (twin panels, rings,
+  counter, atlas), `input` is folded into `main`, plus `audio` and
+  `shots`.
 - `main.ts` — hands the entry in: copies `game/` and `screenshots/` to
   the output directory and writes `dossier.json` via
   `vendor/makefun-game.ts` (the make.fun kit library, unchanged).

@@ -79,11 +79,17 @@ canvas.addEventListener('click', (ev) => {
     // world cards: 3 across, 2 down; level pips along each card foot
     for (let wi = 0; wi < 6; wi++) {
       const x = 36 + (wi % 3) * 412;
-      const y = 172 + Math.floor(wi / 3) * 252;
-      if (p.x >= x && p.x <= x + 388 && p.y >= y && p.y <= y + 228) {
+      const y = 128 + Math.floor(wi / 3) * 272;
+      if (p.x >= x && p.x <= x + 388 && p.y >= y && p.y <= y + 252) {
+        // the PLAY pill on the current world's card plays the current level
+        if (wi === Math.floor(game.level / 5)
+          && p.x >= x + 196 && p.x <= x + 372 && p.y >= y + 132 && p.y <= y + 172) {
+          game = gotoLevel(game, game.level);
+          return;
+        }
         let level = wi * 5;
         for (let i = 0; i < 5; i++) {
-          if (Math.hypot(p.x - (x + 248 + i * 29), p.y - (y + 196)) < 20) level = wi * 5 + i;
+          if (Math.hypot(p.x - (x + 248 + i * 29), p.y - (y + 224)) < 20) level = wi * 5 + i;
         }
         game = gotoLevel(game, level);
         return;
@@ -94,7 +100,7 @@ canvas.addEventListener('click', (ev) => {
   if (game.screen === 'won' || game.screen === 'lost') { advance(); return; }
   if (game.screen === 'paused') { game.screen = 'play'; return; }
   // hint button in the footer
-  if (p.x > 1080 && p.y > 640) { doHint(); return; }
+  if (p.x > 1080 && p.y > 656) { doHint(); return; }
   const hit = panelAt(p.x, p.y);
   if (hit) doSpot(hit.x, hit.y, hit.panel);
 });

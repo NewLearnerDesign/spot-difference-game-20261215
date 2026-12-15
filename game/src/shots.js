@@ -39,7 +39,7 @@ export function applyShot(n) {
     const target = game.lv.diffs
       .filter((d) => !game.found.has(d.id))
       .sort((a, b) => Math.hypot(a.x - 400, a.y - 340) - Math.hypot(b.x - 400, b.y - 340))[0];
-    game.lens = { panel: 1, x: Math.max(110, Math.min(490, target.x)), y: Math.max(110, Math.min(410, target.y)) };
+    game.lens = { panel: 1, x: Math.max(110, Math.min(502, target.x)), y: Math.max(110, Math.min(466, target.y)) };
     return game;
   }
   if (n === 3) {
